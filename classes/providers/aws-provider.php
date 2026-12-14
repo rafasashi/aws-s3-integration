@@ -160,13 +160,20 @@ class AWS_Provider extends Provider {
 
 		$this->disable_csm();
 
-		if( file_exists($as3i->get_plugin_sdks_dir_path() . '/autoload.php') ){
+		if( !class_exists('Aws\\Sdk') ){
 
-			// Autoloader.
-			require_once $as3i->get_plugin_sdks_dir_path() . '/autoload.php';
-			
-			$this->loaded = true;
+			// let the active amazon-cloud-services copy load its own SDK
+			// (it may not be the sibling folder of this plugin, e.g. /c/s vs /c/p)
+			do_action('wp2e_autoload_amazon-cloud-services');
 		}
+
+		if( !class_exists('Aws\\Sdk') && file_exists($as3i->get_plugin_sdks_dir_path() . '/autoload.php') ){
+
+			// fallback for amazon-cloud-services copies without the autoload hook
+			require_once $as3i->get_plugin_sdks_dir_path() . '/autoload.php';
+		}
+
+		$this->loaded = class_exists('Aws\\Sdk');
 	}
 
 	/**
